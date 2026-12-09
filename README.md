@@ -66,7 +66,7 @@ This reads `thread_links.csv` and appends one JSON object per successfully scrap
 
 **Like YarnRAG? A star helps more developers find it**
 
-[![Star YarnRAG on GitHub](https://img.shields.io/badge/%E2%98%85_Star_YarnRAG_on_GitHub-005c38?style=for-the-badge&logo=github&logoColor=FFFEF9)](https://github.com/s4nniyusuf/YarnRAG/stargazers)
+[![Star YarnRAG on GitHub](https://img.shields.io/badge/%E2%98%85_Star_YarnRAG_on_GitHub-008751?style=for-the-badge&logo=github&logoColor=FFFEF9)](https://github.com/s4nniyusuf/YarnRAG/stargazers)
 
 </div>
 
