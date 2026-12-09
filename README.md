@@ -1,4 +1,4 @@
-# YarnRAG
+﻿# YarnRAG
 
 YarnRAG is an experimental conversational RAG project for exploring Nigerian public discourse.
 
@@ -59,22 +59,29 @@ All data is sourced from public Nairaland pages. Discussion content may contain 
 
 ```text
 YarnRAG/
+├── backend/
+│   ├── app/                          # Reserved for the application/API
+│   └── rag/                          # Reserved for the RAG implementation
 ├── data/
-│   ├── raw_data/
-│   │   ├── thread_links.csv        # Discovered thread URLs and categories
-│   │   └── thread_data.jsonl       # Scraped main posts and comments
-│   └── cleaned_data/
-│       └── cleaned_threads.json    # Prepared RAG documents
+│   ├── cleaned_data/
+│   │   └── cleaned_threads.json      # Prepared discussion documents
+│   └── raw_data/
+│       ├── thread_links.csv          # Discovered thread URLs and categories
+│       └── thread_data.jsonl         # Scraped posts and comments
+├── frontend/                         # Reserved for the user interface
 ├── notebooks/
-│   ├── threads_cleaning.ipynb      # Cleaning and dataset balancing workflow
-│   └── rag.ipynb                   # Embedding, retrieval, and answer generation
-├── scraper/
-│   ├── discover_threads.py         # Finds thread links by category
-│   └── scrape_threads.py           # Fetches and extracts thread content
+│   ├── rag.ipynb                     # Embedding, retrieval, and answer generation
+│   └── threads_cleaning.ipynb        # Cleaning and dataset balancing workflow
+├── scrapers/
+│   ├── discover_threads.py           # Finds thread links by category
+│   └── scrape_threads.py             # Fetches and extracts thread content
+├── .gitignore
+├── .python-version
+├── LICENSE
 ├── pyproject.toml
-└── README.md
+├── README.md
+└── uv.lock
 ```
-
 ---
 
 ## Requirements
@@ -189,3 +196,4 @@ Demo Video on [Youtube](https://youtu.be/bFSWwB3aZ2k?feature=shared)
 ## License
 
 This project is released under the [MIT License](LICENSE).
+
