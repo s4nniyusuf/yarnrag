@@ -1,4 +1,4 @@
-# This script scrapes thread links from 10 pages across each major Nairaland categories and saves them to a CSV file.
+"""This script finds Nairaland discussion links and saves them to a CSV file."""
 
 import time
 import random
@@ -10,7 +10,7 @@ import pandas as pd
 from bs4 import BeautifulSoup
 from fake_useragent import UserAgent
 
-
+# Picked discussion categories
 urls = {
     "politics": "https://www.nairaland.com/politics",
     "education": "https://www.nairaland.com/education",
@@ -31,13 +31,23 @@ DATA_DIR = PROJECT_ROOT / "data" / "raw_data"
 
 
 class Thread(TypedDict):
+    """This type stores a thread title, URL, and category."""
+
     title: str
     link: str
     category: str
 
 
 def get_category_page_url(category_url: str, page_number: int) -> str:
-    """Build a Nairaland category URL for a zero-based page number."""
+    """Build the URL for a Nairaland category page.
+
+    Args:
+        category_url: Base URL for the Nairaland category.
+        page_number: Zero-based page number.
+
+    Returns:
+        The base URL for page zero or a URL with the page number appended.
+    """
     if page_number == 0:
         return category_url
     else:
@@ -45,7 +55,14 @@ def get_category_page_url(category_url: str, page_number: int) -> str:
 
 
 def fetch_page_html(url: str) -> str | None:
-    """Fetch a category or thread page and return its HTML."""
+    """Fetch a page and return its HTML, or return None if the request fails.
+
+    Args:
+        url: Page URL to fetch.
+
+    Returns:
+        The response HTML, or None when the request fails.
+    """
     try:
         time.sleep(random.uniform(1, 3))
         response = requests.get(url, headers=headers, timeout=30)
@@ -58,14 +75,21 @@ def fetch_page_html(url: str) -> str | None:
 
 
 def parse_html(page_html: str | None) -> BeautifulSoup | None:
-    """Parse page HTML into a BeautifulSoup object."""
+    """Convert page HTML into a BeautifulSoup object."""
     if page_html is None:
         return None
     return BeautifulSoup(page_html, "html.parser")
 
 
 def get_threads(soup: BeautifulSoup | None) -> list[dict[str, str]]:
-    """Extract thread data from a category page soup."""
+    """Extract thread titles and links from a category page.
+
+    Args:
+        soup: Parsed category page, or None if fetching failed.
+
+    Returns:
+        Thread title and link records; an empty list if no table is found.
+    """
     if soup is None:
         return []
 
@@ -98,7 +122,14 @@ def get_threads(soup: BeautifulSoup | None) -> list[dict[str, str]]:
 
 
 def get_page_thread_data(category_url: str) -> list[dict[str, str]]:
-    """Collect unique thread data from the first ten pages of a category."""
+    """Collect thread records from the first ten pages of a category.
+
+    Args:
+        category_url: Base URL for the category.
+
+    Returns:
+        Thread title and link records collected from the category pages.
+    """
     thread_data = []
 
     for page_number in page_numbers:
@@ -111,7 +142,7 @@ def get_page_thread_data(category_url: str) -> list[dict[str, str]]:
 
 
 def get_category_thread_data() -> list[Thread]:
-    """Collect thread data from all specified categories."""
+    """Collect thread records from each configured category."""
     all_thread_data = []
     for category, url in urls.items():
         thread_data = get_page_thread_data(category_url=url)
@@ -124,7 +155,14 @@ def get_category_thread_data() -> list[Thread]:
 
 
 def deduplicate_threads(data: list[Thread]) -> list[Thread]:
-    """Deduplicate threads based on their links."""
+    """Keep the first thread record for each link.
+
+    Args:
+        data: Thread records to deduplicate.
+
+    Returns:
+        Records with duplicate links removed, preserving their original order.
+    """
 
     seen=set()
     results=[]
@@ -138,7 +176,14 @@ def deduplicate_threads(data: list[Thread]) -> list[Thread]:
 
 
 def save_data(data: list[Thread]) -> Path:
-    """Save collected thread data in the configured external data folder."""
+    """Write thread records to a CSV file in the raw data directory.
+
+    Args:
+        data: Thread records to write.
+
+    Returns:
+        Path to the generated CSV file.
+    """
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     output_path = DATA_DIR / "thread_links.csv"
 
@@ -148,7 +193,7 @@ def save_data(data: list[Thread]) -> Path:
 
 
 def main():
-    """Main function to execute the scraping process."""
+    """Collect thread links, remove duplicates, and save the results."""
     data = get_category_thread_data()
     data = deduplicate_threads(data)
     print(f"No of threads links scraped: {len(data)}")
