@@ -41,37 +41,36 @@ So YarnRAG has 600 discussions to work with.
 ```bash
 cd scrapers
 uv sync
-uv run python discover_threads.py
+uv run python -m discover_threads
 ```
 
-This visits the configured category pages and saves discovered links to:
-
-```text
-data/raw_data/thread_links.csv
-```
+This visits the configured category pages and saves discovered links to `data/raw_data/thread_links.csv`
 
 Categories and page counts are configured near the top of `scrapers/discover_threads.py`.
 
 ### 2. Scrape thread posts and comments
 
 ```bash
-uv run python scraper/scrape_threads.py
+uv run python -m scrape_threads
 ```
 
-This reads `thread_links.csv` and appends one JSON object per successfully scraped thread to:
-
-```text
-data/raw_data/thread_data.jsonl
-```
+This reads `thread_links.csv` and appends one JSON object per successfully scraped thread to `data/raw_data/thread_data.jsonl`
 
 
-## Frontend
+## How to run it (locally)
 
 
-## Backend
+---
 
+<div align="center">
 
-## How to run it locally
+**Like YarnRAG? A star helps more developers find it**
 
+[![Star YarnRAG on GitHub](https://img.shields.io/badge/%E2%98%85_Star_YarnRAG_on_GitHub-005c38?style=for-the-badge&logo=github&logoColor=FFFEF9)](https://github.com/s4nniyusuf/YarnRAG/stargazers)
+
+</div>
+
+---
 
 ## License
+MIT [MIT License](LICENSE).
