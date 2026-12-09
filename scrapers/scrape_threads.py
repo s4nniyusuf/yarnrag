@@ -1,4 +1,4 @@
-# This script scrapes thread data from a forum, extracting the main content and comments from each thread. It saves the collected data in a JSONL file for further analysis.
+"""This script fetches Nairaland posts and comments and saves them to a JSONL file."""
 
 import random
 import time
@@ -30,13 +30,24 @@ DATA_DIR = PROJECT_ROOT / "data" / "raw_data"
 
 
 def load_data():
-    """"Load thread links from the CSV file into a list of dictionaries."""
+    """Load thread links from the CSV file.
+
+    Returns:
+        Thread records as dictionaries, one for each CSV row.
+    """
     df = pd.read_csv(DATA_DIR / "thread_links.csv")
     return df.to_dict(orient="records")
 
 
 def fetch_page_html(url: str) -> str | None:
-    """Fetch a category or thread page and return its HTML."""
+    """Fetch a page and return its HTML, or return None if the request fails.
+
+    Args:
+        url: Page URL to fetch.
+
+    Returns:
+        The response HTML, or None when the request fails.
+    """
     try:
         time.sleep(random.uniform(1, 3))
         response = requests.get(url, headers=headers, timeout=30)
@@ -49,14 +60,22 @@ def fetch_page_html(url: str) -> str | None:
 
 
 def parse_html(page_html: str | None) -> BeautifulSoup | None:
-    """Parse page HTML into a BeautifulSoup object."""
+    """Convert page HTML into a BeautifulSoup object."""
     if page_html is None:
         return None
     return BeautifulSoup(page_html, "html.parser")
 
 
-def get_thread_data(soup: BeautifulSoup | None) -> tuple[str, list[dict[str, str|int]]] | None:
-    """Extract thread comments from the parsed HTML."""
+def get_thread_data(soup: BeautifulSoup | None) -> tuple[str, list[str]] | None:
+    """Extract the main post and comments from a thread page.
+
+    Args:
+        soup: Parsed thread page, or None if fetching failed.
+
+    Returns:
+        A tuple containing the main post text and comment texts, or None if
+        the page does not contain the expected posts table.
+    """
 
     if soup is None:
         return None
@@ -88,8 +107,19 @@ def get_thread_data(soup: BeautifulSoup | None) -> tuple[str, list[dict[str, str
     return content, comments
 
 
-def format_data(content: str, comments: list[dict[str, str|int]], category: str, title: str, link: str) -> list[dict[str, str|list[dict[str, str|int]]]]:
-    """Format the extracted thread data into a structured dictionary."""
+def format_data(content: str, comments: list[str], category: str, title: str, link: str) -> dict[str, str | list[str]]:
+    """Combine thread metadata, the main post, and comments into one record.
+
+    Args:
+        content: Main post text.
+        comments: Comment texts extracted from the thread.
+        category: Nairaland category name.
+        title: Thread title.
+        link: Thread URL.
+
+    Returns:
+        A dictionary containing the thread metadata, content, and comments.
+    """
     return{
         "category": category,
         "title": title,
@@ -99,15 +129,19 @@ def format_data(content: str, comments: list[dict[str, str|int]], category: str,
     }
 
 
-def save_data(data: dict[str, str | list[dict[str, str|int]]]) -> None:
-    """Save one thread to a JSONL file."""
+def save_data(data: dict[str, str | list[str]]) -> None:
+    """Append one thread record to the JSONL output file.
+
+    Args:
+        data: Thread record to serialize as one JSON Lines entry.
+    """
     OUTPUT_PATH = DATA_DIR / "thread_data.jsonl"
     with open(OUTPUT_PATH, "a", encoding="utf-8") as f:
         f.write(json.dumps(data, ensure_ascii=False) + "\n")
 
  
 def main():
-    """Main function to load data, fetch pages, and parse HTML."""
+    """Load thread links, fetch each page, and save the extracted content."""
     data = load_data()
 
     for item in data:
@@ -136,6 +170,8 @@ def main():
 
         # Save the formatted data to a JSONL file
         save_data(data=formated_data)
+
+    print("Successfully scraped and saved all thread data.")
 
 
 if __name__ == "__main__":
