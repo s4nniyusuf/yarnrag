@@ -1,0 +1,11 @@
+[project]
+name = "scrapers"
+version = "0.1.0"
+description = "It contains the scraping scripts for YarnRAG"
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "fake-useragent>=2.2.0",
+    "pandas>=3.1.2",
+    "requests>=2.34.2",
+]
