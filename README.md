@@ -1,9 +1,9 @@
 # YarnRAG
 Last year, i came across [Llama3-8b-Naija_v1](https://github.com/saheedniyi02/Llama3-8b-Naija_v1), a project that finetuned Llama3 model on Nairaland dataset producing a model that responded like a Nigerian with the funny humour and banter in its response. 
 
-When i started exploring RAG, i wanted to experiment and see if it could capture some of that same conversational flavour, 
+When i started exploring RAG, i wanted to experiment and see if it could capture some of that same conversational flavour.
 
-then i built YarnRAG
+Then i built YarnRAG,
 
 a RAG system built on scraped nigerian online discussions on Nairaland, designed to answer questions with responses that reflect the viewpoints, humour, and lived experiences expressed in those conversations. 
 
