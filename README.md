@@ -58,7 +58,7 @@ Categories and page counts are configured near the top of [`scrapers/discover_th
 uv run python -m scrape_threads
 ```
 
-This reads `thread_links.csv` and appends one JSON object per successfully scraped thread to [`data/raw_data/thread_data.jsonl`](data/raw_data/thread_data.jsonl)
+This reads [`data/raw_data/thread_links.csv`](data/raw_data/thread_links.csv) and appends one JSON object per successfully scraped thread to [`data/raw_data/thread_data.jsonl`](data/raw_data/thread_data.jsonl)
 
 
 ## How to run it (locally)
