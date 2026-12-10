@@ -1,5 +1,5 @@
 # YarnRAG
-Last year, i came across [Llama3-8b-Naija_v1](https://github.com/saheedniyi02/Llama3-8b-Naija_v1), a project that finetuned Llama3 model on Nairaland dataset producing a model that responded like a Nigerian with the funny humour and banter in its response. 
+Last year, i came across [`Llama3-8b-Naija_v1`](https://github.com/saheedniyi02/Llama3-8b-Naija_v1), a project that finetuned Llama3 model on Nairaland dataset producing a model that responded like a Nigerian with the funny humour and banter in its response. 
 
 When i started exploring RAG, i wanted to experiment and see if it could capture some of that same conversational flavour.
 
@@ -10,6 +10,10 @@ a RAG system built on scraped nigerian online discussions on Nairaland, designed
 ![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 [![How to run it](https://img.shields.io/badge/How_to_run_it-2088FF?style=for-the-badge&logo=readthedocs&logoColor=white)](#how-to-run-it-locally)
+
+
+## Architecture
+
 
 
 ## How it works
@@ -44,9 +48,9 @@ uv sync
 uv run python -m discover_threads
 ```
 
-This visits the configured category pages and saves discovered links to `data/raw_data/thread_links.csv`
+This visits the configured category pages and saves discovered links to [`data/raw_data/thread_links.csv`](data/raw_data/thread_links.csv)
 
-Categories and page counts are configured near the top of `scrapers/discover_threads.py`.
+Categories and page counts are configured near the top of [`scrapers/discover_threads.py`](scrapers/discover_threads.py).
 
 ### 2. Scrape thread posts and comments
 
@@ -54,7 +58,7 @@ Categories and page counts are configured near the top of `scrapers/discover_thr
 uv run python -m scrape_threads
 ```
 
-This reads `thread_links.csv` and appends one JSON object per successfully scraped thread to `data/raw_data/thread_data.jsonl`
+This reads `thread_links.csv` and appends one JSON object per successfully scraped thread to [`data/raw_data/thread_data.jsonl`](data/raw_data/thread_data.jsonl)
 
 
 ## How to run it (locally)
