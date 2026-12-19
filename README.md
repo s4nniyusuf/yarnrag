@@ -61,6 +61,13 @@ uv run python -m scrape_threads
 This reads [`data/raw_data/thread_links.csv`](data/raw_data/thread_links.csv) and appends one JSON object per successfully scraped thread to [`data/raw_data/thread_data.jsonl`](data/raw_data/thread_data.jsonl)
 
 
+## Frontend
+AI-Assisted coding guided by clear and structured prompts helped got it done
+
+
+## Backend
+
+
 ## How to run it (locally)
 
 
