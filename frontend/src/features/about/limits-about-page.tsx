@@ -19,7 +19,7 @@ function LimitsAboutPage() {
         <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
           YarnRAG | About &amp; limits
         </p>
-        <h1 className="font-heading text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+        <h1 className="font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
           What YarnRAG can and cannot tell you
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
