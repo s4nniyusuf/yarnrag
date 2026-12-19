@@ -68,7 +68,7 @@ function AskPage() {
         </div>
         <h1
           id="ask-title"
-          className="font-heading text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl"
+          className="font-heading text-3xl font-semibold leading-[1.08] tracking-tight sm:text-5xl"
         >
           Ask a question.
           <span className="block text-primary">Hear the conversation.</span>
