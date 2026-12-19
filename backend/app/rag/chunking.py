@@ -38,7 +38,7 @@ def convert_to_langchain_docs(cleaned_threads):
     return documents
 
 
-def chunk(documents):
+def chunk_docs(documents):
     """Split documents into overlapping text chunks."""
     splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
         chunk_size=1000,
@@ -80,7 +80,7 @@ def main():
     """Run the full thread loading, chunking, and saving pipeline."""
     cleaned_threads = load_cleaned_threads()
     documents = convert_to_langchain_docs(cleaned_threads)
-    chunks = chunk(documents)
+    chunks = chunk_docs(documents)
     chunk_dicts = convert_chunks_to_dictionary(chunks)
     save_chunks(chunk_dicts)
     
