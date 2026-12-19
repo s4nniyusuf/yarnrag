@@ -71,6 +71,10 @@ AI-Assisted coding guided by clear and structured prompts helped got it done
 ## How to run it (locally)
 
 
+## Honest limits
+YarnRAG is a learning project. Its answers may be incomplete or inaccurate.
+
+
 ---
 
 <div align="center">
