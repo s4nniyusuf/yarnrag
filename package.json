@@ -5,7 +5,7 @@
   "description": "Last year, i came across [`Llama3-8b-Naija_v1`](https://github.com/saheedniyi02/Llama3-8b-Naija_v1), a project that finetuned Llama3 model on Nairaland dataset producing a model that responded like a Nigerian with the funny humour and banter in its response.",
   "main": "index.js",
   "scripts": {
-    "dev": "concurrently -k -n FRONTEND,BACKEND \"npm run dev --prefix frontend\" \"uv run uvicorn dev backend/app/api/main.py\"",
+    "dev": "concurrently -k -n FRONTEND,BACKEND \"npm run dev --prefix frontend\" \"uv run uvicorn backend.app.api.main:app --reload\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
