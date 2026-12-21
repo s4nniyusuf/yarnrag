@@ -1,0 +1,26 @@
+{
+  "name": "yarnrag",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Last year, i came across [`Llama3-8b-Naija_v1`](https://github.com/saheedniyi02/Llama3-8b-Naija_v1), a project that finetuned Llama3 model on Nairaland dataset producing a model that responded like a Nigerian with the funny humour and banter in its response.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently -k -n FRONTEND,BACKEND \"npm run dev --prefix frontend\" \"uv run uvicorn dev backend/app/api/main.py\"",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/s4nniyusuf/yarnrag.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/s4nniyusuf/yarnrag/issues"
+  },
+  "homepage": "https://github.com/s4nniyusuf/yarnrag#readme",
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}
