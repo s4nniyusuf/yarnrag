@@ -1,12 +1,15 @@
 [project]
 name = "backend"
 version = "0.1.0"
-description = "Add your description here"
+description = "Backend for YarnRAG"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi[standard]>=0.166.0",
     "langchain>=1.5.3",
     "langchain-text-splitters>=1.2.0",
+    "python-dotenv>=1.2.4",
+    "sqlalchemy>=2.1.10",
     "tiktoken>=0.14.0",
 ]
+
