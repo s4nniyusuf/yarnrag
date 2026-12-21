@@ -34,16 +34,53 @@ const suggestions = [
 function AskPage() {
   const [question, setQuestion] = useState("")
   const [error, setError] = useState<string | null>(null)
+  const [answer, setAnswer] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!question.trim()) return
+    const message = question.trim()
+    if (!message || isSubmitting) return
 
-    // No question endpoint exists yet, so do not create a fake conversation turn.
-    setError(
-      "Your question was not sent. YarnRAG's question service is not connected yet.",
-    )
+    setError(null)
+    setAnswer(null)
+    setIsSubmitting(true)
+
+    try {
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
+      const response = await fetch(`${apiBaseUrl}/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+      })
+
+      if (!response.ok) {
+        throw new Error(`The chat service returned an error (${response.status}).`)
+      }
+
+      const result: unknown = await response.json()
+      if (
+        typeof result !== "object" ||
+        result === null ||
+        !("message" in result) ||
+        typeof result.message !== "string"
+      ) {
+        throw new Error("The chat service returned an unexpected response.")
+      }
+
+      setAnswer(result.message)
+    } catch (submissionError) {
+      setError(
+        submissionError instanceof TypeError
+          ? "Could not reach the chat service. Check that the backend is running."
+          : submissionError instanceof Error
+            ? submissionError.message
+            : "Your question could not be sent. Please try again.",
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -96,6 +133,7 @@ function AskPage() {
               onChange={(event) => {
                 setQuestion(event.target.value)
                 if (error) setError(null)
+                if (answer) setAnswer(null)
               }}
               onKeyDown={handleInputKeyDown}
               className="ask-question-input h-9 border-0 bg-transparent text-base shadow-none focus-visible:border-0 focus-visible:ring-0 sm:h-10"
@@ -104,10 +142,10 @@ function AskPage() {
               type="submit"
               size="lg"
               className="h-11 w-full gap-2 rounded-lg px-5 sm:w-auto"
-              disabled={!question.trim()}
+              disabled={!question.trim() || isSubmitting}
             >
-              Ask
-              <ArrowUp aria-hidden="true" className="size-4" />
+              {isSubmitting ? "Asking…" : "Ask"}
+              {!isSubmitting && <ArrowUp aria-hidden="true" className="size-4" />}
             </Button>
           </div>
           <p className="mt-2 px-1 text-left text-xs text-muted-foreground sm:text-right">
@@ -125,6 +163,13 @@ function AskPage() {
               className="mt-0.5 size-4 shrink-0 text-destructive"
             />
             <p>{error}</p>
+          </div>
+        )}
+
+        {answer && (
+          <div className="mt-4 rounded-md border border-border bg-white px-4 py-4 text-sm leading-6 text-foreground">
+            <h2 className="mb-2 font-semibold">Response</h2>
+            <p>{answer}</p>
           </div>
         )}
       </section>

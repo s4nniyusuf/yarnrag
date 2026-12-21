@@ -1,8 +1,8 @@
 # Ask page backend requirements
 
-The Ask page is presentation-only until the backend supplies real contracts. The repository currently has placeholder directories under `backend/app` and `backend/rag`; the RAG flow exists in a notebook and returns answer text through `rag_chain.invoke()`. There is no FastAPI question endpoint, Pydantic API schema, streaming response, structured source response, visitor session, free-usage tracking, or API-key validation endpoint.
+The Ask page currently posts a question to `POST /chat` as `{ "message": string }` and displays the returned `{ "message": string }`. The current endpoint is a placeholder and does not run the RAG chain. The RAG flow exists in a notebook and returns answer text through `rag_chain.invoke()`.
 
-To connect this page without inventing client behavior, the backend needs to define:
+To provide real answers and complete the product flow, the backend still needs to define:
 
 - A question submission request and an authoritative accepted/success response.
 - A response containing the generated answer and the retrieved sources it used. Source metadata available in the notebook includes title, category (currently stored under the misspelled key `catgrory`), source, link, document type, and chunk text; the API must define which fields it returns and their names.
