@@ -70,6 +70,50 @@ AI-Assisted coding guided by clear and structured prompts helped got it done
 
 ## How to run it (locally)
 
+<details>
+<summary><b>For contributors: repository layout and local setup</b></summary>
+
+<br>
+
+YarnRAG is maintained in one Git repository. The frontend, backend and scrapers live in separate folders, and the frontend and backend run as local processes during development.
+
+| Folder | Contents | Local address |
+| --- | --- | --- |
+| [`frontend`](./frontend) | React and Vite user interface | http://localhost:5173 |
+| [`backend`](./backend) | FastAPI application and RAG API routes | http://127.0.0.1:8000 |
+| [`scrapers`](./scrapers) | Nairaland thread discovery and scraping scripts | — |
+| [`data`](./data) | Scraped thread links and thread data | — |
+
+Clone the repository, install the frontend and backend dependencies, then start both services from the repository root:
+
+```sh
+git clone https://github.com/s4nniyusuf/yarnrag.git
+cd yarnrag
+npm install
+npm --prefix frontend install
+cd backend
+uv sync
+cd ..
+cp .env.example .env
+npm run dev
+```
+
+The development setup requires Node.js 20.19+ (or 22.12+) with npm, Python 3.12+, and [uv](https://docs.astral.sh/uv/). `npm run dev` starts the Vite frontend and FastAPI backend together.
+
+The backend reads its settings from the `.env` file in the repository root:
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | SQLAlchemy connection URL for the backend database |
+| `CORS_ALLOW_ORIGIN` | Comma-separated origins allowed to call the API (defaults to `http://localhost:5173,http://127.0.0.1:5173`) |
+
+The `.env` file is ignored by Git and should not be committed.
+
+To collect fresh data, see [Scraping](#scraping). Each folder has its own dependencies and commands; the repository itself is a single Git checkout.
+
+</details>
+
+
 
 ## Honest limits
 YarnRAG is a learning project. Its answers may be incomplete or inaccurate.
