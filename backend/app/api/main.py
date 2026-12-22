@@ -9,7 +9,13 @@ from .schemas import ChatRequest
 
 
 load_dotenv(Path(__file__).resolve().parents[3] / ".env")
-allow_origin = os.getenv("CORS_ALLOW_ORIGIN", "http://localhost:5173, http://127.0.0.1:5173").strip()
+allow_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ALLOW_ORIGIN", "http://localhost:5173,http://127.0.0.1:5173"
+    ).split(",")
+    if origin.strip()
+]
 
 
 app = FastAPI(
@@ -20,7 +26,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=allow_origin,
+    allow_origins=allow_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Authorization", "Content-Type"],
