@@ -1,18 +1,18 @@
+"""The main YarnRAG web app, which sets up the server and the routes people can call."""
+
 import logging
 import os
-from pathlib import Path
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 
-from .schemas import ChatRequest
-from ..logging_config import setup_logging
+from app.api.schemas import ChatRequest
+from app.logging_config import setup_logging
 
 
-# Load allowed frontend origins from Frontend
-load_dotenv(Path(__file__).resolve().parents[3] / ".env")
+load_dotenv()
 logger = logging.getLogger(__name__)
 allow_origins = [
     origin.strip()
@@ -30,6 +30,7 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Application lifecycle handler that logs server startup and shutdown."""
     logger.info("Hi from YarnRAG")
     yield
     logger.info("Application close")
@@ -54,9 +55,15 @@ app.add_middleware(
 
 @app.get("/health", status_code=status.HTTP_200_OK)
 async def health():
+    """Health endpoint that confirms the API is running."""
     return {"message": "ok"}
 
 
 @app.post("/chat", status_code=status.HTTP_200_OK)
 async def chat(question: ChatRequest):
+    """Chat endpoint that accepts a user's message.
+
+    Args:
+        question: Request model containing the user's message.
+    """
     return {"message": "App building in progress"}
