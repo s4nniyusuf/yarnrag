@@ -1,18 +1,19 @@
-"""Split cleaned threads into text chunks and save them as JSONL."""
+"""Thread ingestion utilities that turn cleaned records into stored vector chunks."""
 
 import json
+import uuid
 from pathlib import Path
 
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+from app.rag.vector_store import vector_store
 
-cleaned_threads_path = Path(__file__).resolve().parents[2] / "data" / "cleaned_data" / "cleaned_threads.json"
-chunks_dir = Path(__file__).resolve().parents[2] / "data" / "chunks"
+cleaned_threads_path = Path(__file__).resolve().parents[3] / "data" / "cleaned_data" / "cleaned_threads.json"
 
 
 def load_cleaned_threads():
-    """Load cleaned thread records from the JSON dataset."""
+    """Load the cleaned thread records used as input to ingestion."""
     with open(cleaned_threads_path, "r", encoding="utf-8") as file:
         cleaned_threads = json.load(file)
 
@@ -20,7 +21,7 @@ def load_cleaned_threads():
 
 
 def convert_to_langchain_docs(cleaned_threads):
-    """Convert cleaned thread records into LangChain documents."""
+    """Convert cleaned thread records into documents with searchable metadata."""
     documents = [
               Document(
                   page_content=thread["main_content"],
@@ -39,10 +40,10 @@ def convert_to_langchain_docs(cleaned_threads):
 
 
 def chunk_docs(documents):
-    """Split documents into overlapping text chunks."""
+    """Split documents into overlapping chunks for retrieval."""
     splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
         chunk_size=1000,
-        chunk_overlap=500,
+        chunk_overlap=200,
         strip_whitespace=True
     )
 
@@ -51,39 +52,28 @@ def chunk_docs(documents):
     return chunks
 
 
-def convert_chunks_to_dictionary(chunks):
-    """Convert LangChain chunks into JSON-serializable dictionaries."""
+def ingest(chunks):
+    """Store text chunks in the vector store with stable IDs."""
+    chunk_ids = [
+        str(
+            uuid.uuid5(
+                uuid.NAMESPACE_URL,
+                f"{chunk.metadata.get("link", "unknown")}:{i}"
+            )
+        )
+        for i, chunk in enumerate(chunks)
+    ]
 
-    return  [
-                {
-                    "id": i,
-                    "content": chunk.page_content,
-                    "metadata": chunk.metadata
-                }
-                for i, chunk in enumerate(chunks)
-            ]
-
-
-def save_chunks(chunk_dicts):
-    """Write chunk dictionaries to the JSONL output file."""
-    chunks_dir.mkdir(parents=True, exist_ok=True)
-    chunks_path = chunks_dir / "chunks.jsonl"
-
-    with open(chunks_path, "w", encoding="utf-8") as file:
-        for chunk_dict in chunk_dicts:
-            file.write(json.dumps(chunk_dict, ensure_ascii=False) + "\n")
-    
-    print(f"Saved {len(chunk_dicts)} chunks to {chunks_path}")
+    vector_store.add_documents(documents=chunks, ids=chunk_ids)
 
 
 def main():
-    """Run the full thread loading, chunking, and saving pipeline."""
+    """Run the thread loading, conversion, chunking, and storage pipeline."""
     cleaned_threads = load_cleaned_threads()
     documents = convert_to_langchain_docs(cleaned_threads)
     chunks = chunk_docs(documents)
-    chunk_dicts = convert_chunks_to_dictionary(chunks)
-    save_chunks(chunk_dicts)
-    
+    ingest(chunks)
+
 
 if __name__ == "__main__":
     main()
