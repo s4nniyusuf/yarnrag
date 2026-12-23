@@ -66,13 +66,24 @@ This reads [`data/raw_data/thread_links.csv`](data/raw_data/thread_links.csv) an
 AI-Assisted coding guided by clear and structured prompts helped got it done
 
 
+## RAG
+- [`backend/app/rag/config.py`](backend/app/rag/config.py) holds the RAG settings: the database, the embedding model and the collection.
+
+- The embedding model is BAAI/bge-small-en-v1.5, set in [`backend/app/rag/config.py`](backend/app/rag/config.py). I chose it for speed. Its variant, BAAI/bge-m3, would have been better because it is multilingual, but it is slower on CPU on my system.
+
+- [`backend/app/rag/ingest.py`](backend/app/rag/ingest.py) turns the cleaned threads into chunks and stores them as vectors.
+
+- The embeddings are stored in PostgreSQL using the pgvector extension.
+
+
+
 ## Backend
 
 
 ## How to run it (locally)
 
 <details>
-<summary><b>For contributors: repository layout and local setup</b></summary>
+<summary><b>Repository layout and local setup</b></summary>
 
 <br>
 
@@ -109,6 +120,33 @@ The backend reads its settings from the `.env` file in the repository root:
 | `CORS_ALLOW_ORIGIN` | Comma-separated origins allowed to call the API (defaults to `http://localhost:5173,http://127.0.0.1:5173`) |
 
 The `.env` file is ignored by Git and should not be committed.
+
+#### Database setup
+
+YarnRAG stores its embeddings in PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension, so install both before running the backend.
+
+1. **Create a database** named `yarnrag`. The easiest way is with a GUI such as [pgAdmin](https://www.pgadmin.org/): right-click **Databases** → **Create** → **Database…**, enter `yarnrag` and save. No SQL needed.
+
+2. **Enable pgvector** in that database. In pgAdmin, select the `yarnrag` database, open **Tools** → **Query Tool** and run:
+
+   ```sql
+   CREATE EXTENSION IF NOT EXISTS vector;
+   ```
+
+3. **Set `DATABASE_URL`** in `.env` with your Postgres password:
+
+   ```
+   DATABASE_URL=postgresql+psycopg://postgres:<password>@localhost:5432/yarnrag
+   ```
+
+4. **Ingest the data** into the vector store (this embeds every chunk, so it can take a while on CPU):
+
+   ```sh
+   cd backend
+   uv run python -m app.rag.ingest
+   ```
+
+LangChain creates the tables it needs on the first run, so you don't have to create any.
 
 To collect fresh data, see [Scraping](#scraping). Each folder has its own dependencies and commands; the repository itself is a single Git checkout.
 
