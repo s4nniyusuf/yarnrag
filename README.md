@@ -23,8 +23,9 @@ a RAG system built on scraped nigerian online discussions on Nairaland, designed
 
 - **Scraping:** Python, Requests, Beautiful Soup (HTML parser)
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Lucide React, React Router
-- **Backend:**
-- **RAG:** LangChain
+- **Backend:** Python, FastAPI
+- **Database:** PostgreSQL with pgvector (vector store for embeddings)
+- **RAG:** LangChain (PGVector), tiktoken
 
 
 ## Data coverage
@@ -104,7 +105,7 @@ The backend reads its settings from the `.env` file in the repository root:
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | SQLAlchemy connection URL for the backend database |
+| `DATABASE_URL` | PostgreSQL connection URL for the pgvector store |
 | `CORS_ALLOW_ORIGIN` | Comma-separated origins allowed to call the API (defaults to `http://localhost:5173,http://127.0.0.1:5173`) |
 
 The `.env` file is ignored by Git and should not be committed.
