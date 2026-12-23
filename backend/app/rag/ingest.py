@@ -73,7 +73,7 @@ def main():
     documents = convert_to_langchain_docs(cleaned_threads)
     chunks = chunk_docs(documents)
     ingest(chunks)
-
+    print(f"Successfully saved {len(chunks)} to database")
 
 if __name__ == "__main__":
     main()
