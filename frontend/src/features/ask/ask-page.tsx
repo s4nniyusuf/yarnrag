@@ -1,8 +1,11 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react"
 import { Link } from "react-router"
 import { ArrowUp, CircleAlert, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
+import { ChatView } from "@/features/ask/chat-view"
+import type { ChatMessage, ChatResponse } from "@/features/ask/types"
 
 const suggestions = [
   {
@@ -31,69 +34,127 @@ const suggestions = [
   },
 ]
 
+function isChatResponse(value: unknown): value is ChatResponse {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "answer" in value &&
+    typeof value.answer === "string" &&
+    "sources" in value &&
+    Array.isArray(value.sources)
+  )
+}
+
+async function askBackend(message: string): Promise<ChatResponse> {
+  const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
+  const response = await fetch(`${apiBaseUrl}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message }),
+  })
+
+  if (!response.ok) {
+    throw new Error(`The chat service returned an error (${response.status}).`)
+  }
+
+  const result: unknown = await response.json()
+  if (!isChatResponse(result)) {
+    throw new Error("The chat service returned an unexpected response.")
+  }
+
+  return result
+}
+
+function getErrorMessage(error: unknown) {
+  if (error instanceof TypeError) {
+    return "Could not reach the chat service. Check that the backend is running."
+  }
+  if (error instanceof Error) return error.message
+  return "Your question could not be sent. Please try again."
+}
+
 function AskPage() {
   const [question, setQuestion] = useState("")
+  const [messages, setMessages] = useState<ChatMessage[]>([])
   const [error, setError] = useState<string | null>(null)
-  const [answer, setAnswer] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const nextMessageId = useRef(0)
+  const isChatting = messages.length > 0
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const message = question.trim()
+  useEffect(() => {
+    if (isChatting) {
+      window.scrollTo({ top: 0 })
+      inputRef.current?.focus()
+    }
+  }, [isChatting])
+
+  function addMessage(message: Omit<ChatMessage, "id" | "sentAt">) {
+    const id = nextMessageId.current++
+    setMessages((current) => [...current, { ...message, id, sentAt: new Date() }])
+  }
+
+  async function submitQuestion(value: string) {
+    const message = value.trim()
     if (!message || isSubmitting) return
 
     setError(null)
-    setAnswer(null)
+    setQuestion("")
     setIsSubmitting(true)
+    addMessage({ role: "user", text: message, sources: [] })
 
     try {
-      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
-      const response = await fetch(`${apiBaseUrl}/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message }),
-      })
-
-      if (!response.ok) {
-        throw new Error(`The chat service returned an error (${response.status}).`)
-      }
-
-      const result: unknown = await response.json()
-      if (
-        typeof result !== "object" ||
-        result === null ||
-        !("message" in result) ||
-        typeof result.message !== "string"
-      ) {
-        throw new Error("The chat service returned an unexpected response.")
-      }
-
-      setAnswer(result.message)
+      const result = await askBackend(message)
+      addMessage({ role: "assistant", text: result.answer, sources: result.sources })
     } catch (submissionError) {
-      setError(
-        submissionError instanceof TypeError
-          ? "Could not reach the chat service. Check that the backend is running."
-          : submissionError instanceof Error
-            ? submissionError.message
-            : "Your question could not be sent. Please try again.",
-      )
+      setError(getErrorMessage(submissionError))
+      setQuestion((current) => current || message)
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Enter") {
-      event.preventDefault()
-      event.currentTarget.form?.requestSubmit()
-    }
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    void submitQuestion(question)
+  }
+
+  function handleQuestionChange(value: string) {
+    setQuestion(value)
+    if (error) setError(null)
   }
 
   function chooseSuggestion(value: string) {
-    setQuestion(value)
+    void submitQuestion(value)
+  }
+
+  function startNewChat() {
+    setMessages([])
+    setQuestion("")
     setError(null)
-    inputRef.current?.focus()
+  }
+
+  const composer = (
+    <QuestionForm
+      variant={isChatting ? "chat" : "landing"}
+      inputRef={inputRef}
+      question={question}
+      isSubmitting={isSubmitting}
+      onQuestionChange={handleQuestionChange}
+      onSubmit={handleSubmit}
+    />
+  )
+
+  if (isChatting) {
+    return (
+      <ChatView
+        messages={messages}
+        isWaiting={isSubmitting}
+        error={error}
+        composer={composer}
+        onNewChat={startNewChat}
+      />
+    )
   }
 
   return (
@@ -117,41 +178,7 @@ function AskPage() {
       </section>
 
       <section aria-label="Ask a question" className="mx-auto mt-9 max-w-3xl">
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="question" className="sr-only">
-            Your question
-          </label>
-          <div className="flex flex-col gap-2 rounded-xl border border-border bg-white p-2 shadow-[0_8px_28px_rgb(11_18_14/6%)] sm:flex-row sm:items-center sm:gap-3 sm:p-3">
-            <Input
-              ref={inputRef}
-              id="question"
-              name="question"
-              type="text"
-              autoComplete="off"
-              placeholder="Ask about life, culture, sports, politics..."
-              value={question}
-              onChange={(event) => {
-                setQuestion(event.target.value)
-                if (error) setError(null)
-                if (answer) setAnswer(null)
-              }}
-              onKeyDown={handleInputKeyDown}
-              className="ask-question-input h-9 border-0 bg-transparent text-base shadow-none focus-visible:border-0 focus-visible:ring-0 sm:h-10"
-            />
-            <Button
-              type="submit"
-              size="lg"
-              className="h-11 w-full gap-2 rounded-lg px-5 sm:w-auto"
-              disabled={!question.trim() || isSubmitting}
-            >
-              {isSubmitting ? "Asking…" : "Ask"}
-              {!isSubmitting && <ArrowUp aria-hidden="true" className="size-4" />}
-            </Button>
-          </div>
-          <p className="mt-2 px-1 text-left text-xs text-muted-foreground sm:text-right">
-            Press Enter to ask
-          </p>
-        </form>
+        {composer}
 
         {error && (
           <div
@@ -163,13 +190,6 @@ function AskPage() {
               className="mt-0.5 size-4 shrink-0 text-destructive"
             />
             <p>{error}</p>
-          </div>
-        )}
-
-        {answer && (
-          <div className="mt-4 rounded-md border border-border bg-white px-4 py-4 text-sm leading-6 text-foreground">
-            <h2 className="mb-2 font-semibold">Response</h2>
-            <p>{answer}</p>
           </div>
         )}
       </section>
@@ -189,8 +209,9 @@ function AskPage() {
             <button
               key={category}
               type="button"
+              disabled={isSubmitting}
               onClick={() => chooseSuggestion(suggestedQuestion)}
-              className="group min-h-20 rounded-md border border-border bg-white px-4 py-3 text-left transition-colors hover:border-primary/40 hover:bg-[#fbfdfb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group min-h-20 rounded-md border border-border bg-white px-4 py-3 text-left transition-colors hover:border-primary/40 hover:bg-[#fbfdfb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-60"
             >
               <span className="mb-1 block text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-primary">
                 {category}
@@ -205,6 +226,94 @@ function AskPage() {
 
       <UsageStatus />
     </div>
+  )
+}
+
+type QuestionFormProps = {
+  variant: "landing" | "chat"
+  inputRef: RefObject<HTMLInputElement | null>
+  question: string
+  isSubmitting: boolean
+  onQuestionChange: (value: string) => void
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void
+}
+
+function QuestionForm({
+  variant,
+  inputRef,
+  question,
+  isSubmitting,
+  onQuestionChange,
+  onSubmit,
+}: QuestionFormProps) {
+  const isChat = variant === "chat"
+  const canSubmit = Boolean(question.trim()) && !isSubmitting
+
+  function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter") {
+      event.preventDefault()
+      event.currentTarget.form?.requestSubmit()
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit}>
+      <label htmlFor="question" className="sr-only">
+        {isChat ? "Ask a follow-up question" : "Your question"}
+      </label>
+      <div
+        className={cn(
+          "flex gap-2",
+          isChat
+            ? "items-center"
+            : "flex-col rounded-xl border border-border bg-white p-2 shadow-[0_8px_28px_rgb(11_18_14/6%)] sm:flex-row sm:items-center sm:gap-3 sm:p-3",
+        )}
+      >
+        <Input
+          ref={inputRef}
+          id="question"
+          name="question"
+          type="text"
+          autoComplete="off"
+          placeholder={isChat ? "Ask a follow-up question…" : "Ask about life, culture, sports, politics..."}
+          value={question}
+          onChange={(event) => onQuestionChange(event.target.value)}
+          onKeyDown={handleInputKeyDown}
+          className={cn(
+            "ask-question-input text-base",
+            isChat
+              ? "h-11 rounded-full bg-muted px-4 focus-visible:border-input focus-visible:ring-0"
+              : "h-9 border-0 bg-transparent shadow-none focus-visible:border-0 focus-visible:ring-0 sm:h-10",
+          )}
+        />
+        {isChat ? (
+          <Button
+            type="submit"
+            size="icon-lg"
+            aria-label={isSubmitting ? "Asking" : "Send question"}
+            className="size-11 shrink-0 rounded-full"
+            disabled={!canSubmit}
+          >
+            <ArrowUp aria-hidden="true" className="size-5" />
+          </Button>
+        ) : (
+          <Button
+            type="submit"
+            size="lg"
+            className="h-11 w-full gap-2 rounded-lg px-5 sm:w-auto"
+            disabled={!canSubmit}
+          >
+            {isSubmitting ? "Asking…" : "Ask"}
+            {!isSubmitting && <ArrowUp aria-hidden="true" className="size-4" />}
+          </Button>
+        )}
+      </div>
+      {!isChat && (
+        <p className="mt-2 px-1 text-left text-xs text-muted-foreground sm:text-right">
+          Press Enter to ask
+        </p>
+      )}
+    </form>
   )
 }
 

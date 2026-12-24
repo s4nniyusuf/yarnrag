@@ -57,6 +57,7 @@
   --primary-foreground: #ffffff;
   --deep-green: #005c38;
   --accent-green: #2fbf7a;
+  --bubble-user: #dcf2e4;
   --muted: #eff3ef;
   --muted-foreground: #5c6b61;
   --border: #dfe7e1;
@@ -93,7 +94,7 @@ body { margin: 0; min-width: 320px; min-height: 100vh; }
 button, input, textarea { font: inherit; }
 ::selection { color: white; background: var(--deep-green); }
 :focus-visible { outline: 3px solid var(--accent-green); outline-offset: 3px; }
-.ask-question-input:focus-visible { outline-width: 2px; }
+.ask-question-input:focus-visible { outline: none; }
 
 .font-heading { font-family: "Bricolage Grotesque", sans-serif; }
 .skip-link {
@@ -126,6 +127,11 @@ button, input, textarea { font: inherit; }
 }
 .nav-link:hover { color: var(--deep-green); background: var(--muted); }
 .nav-link-active { color: var(--deep-green); background: #e8f3ed; }
+.chat-wallpaper {
+  background-color: var(--background);
+  background-image: radial-gradient(rgb(0 135 81 / 7%) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
 
 @media (max-width: 639px) {
   .nav-link {
