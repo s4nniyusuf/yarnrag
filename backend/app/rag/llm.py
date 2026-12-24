@@ -2,10 +2,10 @@
 
 from langchain_openrouter import ChatOpenRouter
 
-from app.rag.config import llm_model
+from app.rag.config import LLM_MODEL_NAME
 
 
 llm = ChatOpenRouter(
-    model=llm_model,
+    model=LLM_MODEL_NAME,
     temperature=0,
 )
