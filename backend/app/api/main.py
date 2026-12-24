@@ -8,12 +8,14 @@ from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 
-from app.api.schemas import ChatRequest
+from app.api.schemas import ChatRequest, ChatResponse
 from app.logging_config import setup_logging
+from app.rag.rag_chain import answer_question
 
 
 load_dotenv()
-logger = logging.getLogger(__name__)
+
+
 allow_origins = [
     origin.strip()
     for origin in os.getenv(
@@ -59,11 +61,12 @@ async def health():
     return {"message": "ok"}
 
 
-@app.post("/chat", status_code=status.HTTP_200_OK)
-async def chat(question: ChatRequest):
-    """Chat endpoint that accepts a user's message.
+@app.post("/chat", response_model=ChatResponse, status_code=status.HTTP_200_OK)
+def chat(question: ChatRequest):
+    """Chat endpoint that answers a user's message using the stored discussions.
 
     Args:
         question: Request model containing the user's message.
     """
-    return {"message": "App building in progress"}
+    logger.info("Answering chat message")
+    return answer_question(question.message)

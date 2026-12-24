@@ -1,4 +1,4 @@
-"""API request models that define and validate incoming data."""
+"""API request and response models that define and validate the data sent and returned."""
 
 from pydantic import BaseModel
 
@@ -7,3 +7,20 @@ class ChatRequest(BaseModel):
     """Chat request data that carries the user's message."""
 
     message: str
+
+
+class Source(BaseModel):
+    """Details of a discussion used to answer the user's message."""
+
+    title: str | None = None
+    category: str | None = None
+    source: str | None = None
+    link: str | None = None
+    document_type: str | None = None
+
+
+class ChatResponse(BaseModel):
+    """Chat response data that carries the answer and the discussions it came from."""
+
+    answer: str
+    sources: list[Source]
