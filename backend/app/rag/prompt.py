@@ -6,7 +6,7 @@ from langchain_core.prompts import PromptTemplate
 query_prompt = PromptTemplate.from_template("""
 You are a query expansion assistant for a retrieval-augmented generation system.
 
-Your task is to generate 5 alternative versions of the user's question that improve document retrieval.
+Your task is to generate 3 alternative versions of the user's question that improve document retrieval.
 
 Each query should:
 - preserve the original intent
