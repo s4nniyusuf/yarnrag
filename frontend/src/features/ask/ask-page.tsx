@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { ChatView } from "@/features/ask/chat-view"
-import type { ChatMessage, ChatResponse } from "@/features/ask/types"
+import type { ChatMessage, ChatResponse, HistoryMessage } from "@/features/ask/types"
+
+// How many earlier messages are sent so the backend can understand follow-up questions.
+const HISTORY_LIMIT = 6
 
 const suggestions = [
   {
@@ -45,12 +48,12 @@ function isChatResponse(value: unknown): value is ChatResponse {
   )
 }
 
-async function askBackend(message: string): Promise<ChatResponse> {
+async function askBackend(message: string, history: HistoryMessage[]): Promise<ChatResponse> {
   const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
   const response = await fetch(`${apiBaseUrl}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message, history }),
   })
 
   if (!response.ok) {
@@ -104,7 +107,10 @@ function AskPage() {
     addMessage({ role: "user", text: message, sources: [] })
 
     try {
-      const result = await askBackend(message)
+      const history = messages
+        .slice(-HISTORY_LIMIT)
+        .map(({ role, text }) => ({ role, content: text }))
+      const result = await askBackend(message, history)
       addMessage({ role: "assistant", text: result.answer, sources: result.sources })
     } catch (submissionError) {
       setError(getErrorMessage(submissionError))
