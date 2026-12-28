@@ -1,20 +1,28 @@
 """RAG chain that finds relevant discussions and answers a question with their sources."""
 
+import logging
 from typing import Literal
 
 from langchain_core.output_parsers import StrOutputParser
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from app.rag.config import HISTORY_LIMIT
 from app.rag.llm import llm
 from app.rag.prompt import answer_prompt, route_prompt
 from app.rag.retriever import retriever
-from app.rag.utils import format_documents, get_sources
+from app.rag.utils import format_documents, format_history, get_sources
+
+
+logger = logging.getLogger(__name__)
 
 
 class Route(BaseModel):
-    """The kind of message a user sent, used to decide whether to search the discussions."""
+    """The kind of message a user sent and a standalone version of it, used to decide what to search."""
 
     kind: Literal["greeting", "off_topic", "nigeria"]
+    standalone_question: str = Field(
+        description="The message rewritten so it makes sense without the conversation."
+    )
 
 
 router = route_prompt | llm.with_structured_output(Route)
@@ -27,30 +35,40 @@ no_search_notes = {
 }
 
 
-def answer_question(question: str) -> dict:
+def answer_question(question: str, history: list[dict] | None = None) -> dict:
     """Answer a question and return the answer with the discussions it came from.
 
+    Follow-up questions are rewritten using the conversation so far before searching.
     Greetings and questions unrelated to Nigeria are answered without searching,
     so they come back with no sources.
 
     Args:
         question: The user's question.
+        history: Earlier messages in the chat, each with a role and content.
 
     Returns:
         A dictionary with the answer text and a list of source details.
     """
-    route = router.invoke({"question": question})
+    recent_history = format_history((history or [])[-HISTORY_LIMIT:])
+    route = router.invoke({"question": question, "history": recent_history})
 
     if route and route.kind != "nigeria":
+        logger.info("Answering without search: %s", route.kind)
         answer = answer_chain.invoke({
             "context": no_search_notes[route.kind],
+            "history": recent_history,
             "question": question,
         })
         return {"answer": answer, "sources": []}
 
-    documents = retriever.invoke(question)
+    # Search with the rewritten question for follow-ups; use the original if the router gave nothing back.
+    search_question = route.standalone_question if route else question
+    logger.info("Searching with: %s", search_question)
+
+    documents = retriever.invoke(search_question)
     answer = answer_chain.invoke({
         "context": format_documents(documents),
+        "history": recent_history,
         "question": question,
     })
 
