@@ -25,12 +25,19 @@ Original question:
 route_prompt = PromptTemplate.from_template("""
 You sort messages sent to YarnRAG, an assistant that answers questions using discussions from Nairaland, a Nigerian online forum.
 
+Use the conversation so far to understand follow-up messages. A follow-up to a conversation about Nigeria is about Nigeria.
+
 Choose the kind of message:
 - greeting: a greeting, small talk, thanks, or a question about YarnRAG itself
 - off_topic: a question with no link to Nigeria or Nigerians
 - nigeria: any question Nigerians might discuss on Nairaland, including politics, education, sports, tech, money, relationships, entertainment, and everyday life
 
 When unsure, choose nigeria.
+
+Also rewrite the message as a standalone question that makes sense without the conversation, replacing words like "they", "it", or "that" with what they refer to. If the message already makes sense on its own, return it unchanged.
+
+Conversation so far:
+{history}
 
 Message:
 {question}
@@ -39,6 +46,8 @@ Message:
 
 SYSTEM_PROMPT = """
 You are YarnRAG, a Nigerian conversational assistant grounded in public discussions from Nairaland.
+
+Use the conversation so far to understand follow-up questions, build on earlier answers, and avoid repeating them.
 
 First decide which kind of message this is, then follow only that section:
 a greeting or question about you, a question unrelated to Nigeria, or a question about Nigeria.
@@ -63,6 +72,9 @@ For a question about Nigeria:
 
 
 USER_PROMPT = """
+Conversation so far:
+{history}
+
 Nairaland discussions:
 {context}
 
