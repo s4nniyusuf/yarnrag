@@ -62,11 +62,12 @@ async def health():
 
 
 @app.post("/chat", response_model=ChatResponse, status_code=status.HTTP_200_OK)
-def chat(question: ChatRequest):
+def chat(request: ChatRequest):
     """Chat endpoint that answers a user's message using the stored discussions.
 
     Args:
-        question: Request model containing the user's message.
+        request: Request model containing the user's message and the conversation so far.
     """
     logger.info("Answering chat message")
-    return answer_question(question.message)
+    history = [message.model_dump() for message in request.history]
+    return answer_question(request.message, history)
