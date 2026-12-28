@@ -48,6 +48,24 @@ function isChatResponse(value: unknown): value is ChatResponse {
   )
 }
 
+// Reads the backend's explanation of what went wrong, or falls back to a general message.
+async function readErrorMessage(response: Response) {
+  if (response.status === 422) {
+    return "Your question couldn't be sent. Please check it and try again."
+  }
+
+  try {
+    const body: unknown = await response.json()
+    if (typeof body === "object" && body !== null && "detail" in body && typeof body.detail === "string") {
+      return body.detail
+    }
+  } catch {
+    // The response was not JSON, so use the general message below.
+  }
+
+  return `Something went wrong while answering (error ${response.status}). Please try again.`
+}
+
 async function askBackend(message: string, history: HistoryMessage[]): Promise<ChatResponse> {
   const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
   const response = await fetch(`${apiBaseUrl}/chat`, {
@@ -57,7 +75,7 @@ async function askBackend(message: string, history: HistoryMessage[]): Promise<C
   })
 
   if (!response.ok) {
-    throw new Error(`The chat service returned an error (${response.status}).`)
+    throw new Error(await readErrorMessage(response))
   }
 
   const result: unknown = await response.json()
@@ -70,7 +88,7 @@ async function askBackend(message: string, history: HistoryMessage[]): Promise<C
 
 function getErrorMessage(error: unknown) {
   if (error instanceof TypeError) {
-    return "Could not reach the chat service. Check that the backend is running."
+    return "Could not reach YarnRAG. Check your internet connection and try again."
   }
   if (error instanceof Error) return error.message
   return "Your question could not be sent. Please try again."
