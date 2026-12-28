@@ -84,7 +84,12 @@ function ChatView({ messages, isWaiting, error, composer, onNewChat }: ChatViewP
           </div>
         )}
 
-        <div className="shrink-0 border-t border-border bg-white px-3 py-2 sm:px-6 sm:py-3 lg:px-[max(1.5rem,calc((100vw-56rem)/2))]">{composer}</div>
+        <div className="shrink-0 border-t border-border bg-white px-3 py-2 sm:px-6 sm:py-3 lg:px-[max(1.5rem,calc((100vw-56rem)/2))]">
+          {composer}
+          <p className="mt-1.5 text-center text-xs text-muted-foreground">
+            YarnRAG's answers may be incomplete or inaccurate.
+          </p>
+        </div>
     </section>
   )
 }
