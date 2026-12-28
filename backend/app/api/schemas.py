@@ -1,12 +1,14 @@
 """API request and response models that define and validate the data sent and returned."""
 
-from pydantic import BaseModel
+from typing import Annotated
+
+from pydantic import BaseModel, StringConstraints
 
 
 class ChatRequest(BaseModel):
     """Chat request data that carries the user's message."""
 
-    message: str
+    message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2)] 
 
 
 class Source(BaseModel):
