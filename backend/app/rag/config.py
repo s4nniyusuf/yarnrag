@@ -13,5 +13,5 @@ collection_name = "yarnrag_documents"
 
 TOP_K = 5
 
-LLM_MODEL_NAME = "nvidia/nemotron-3-ultra-550b-a55b:free"
+LLM_MODEL_NAME = "nvidia/nemotron-3.5-super-vl:free"
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
