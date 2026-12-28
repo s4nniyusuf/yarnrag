@@ -1,14 +1,22 @@
 """API request and response models that define and validate the data sent and returned."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, StringConstraints
 
 
-class ChatRequest(BaseModel):
-    """Chat request data that carries the user's message."""
+class HistoryMessage(BaseModel):
+    """An earlier chat message, used to understand follow-up questions."""
 
-    message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2)] 
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class ChatRequest(BaseModel):
+    """Chat request data that carries the user's message and the conversation so far."""
+
+    message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2)]
+    history: list[HistoryMessage] = []
 
 
 class Source(BaseModel):
