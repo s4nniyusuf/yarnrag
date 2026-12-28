@@ -25,3 +25,15 @@ def get_sources(documents: list[Document]) -> list[dict]:
             sources[link] = document.metadata
 
     return list(sources.values())
+
+
+def format_history(history: list[dict]) -> str:
+    """Turn earlier chat messages into text the language model can read."""
+    if not history:
+        return "None"
+
+    speakers = {"user": "User", "assistant": "YarnRAG"}
+    return "\n".join(
+        f"{speakers.get(message['role'], message['role'])}: {message['content']}"
+        for message in history
+    )
