@@ -11,6 +11,11 @@ type ChatResponse = {
   sources: Source[]
 }
 
+type HistoryMessage = {
+  role: "user" | "assistant"
+  content: string
+}
+
 type ChatMessage = {
   id: number
   role: "user" | "assistant"
@@ -19,4 +24,4 @@ type ChatMessage = {
   sentAt: Date
 }
 
-export type { ChatMessage, ChatResponse, Source }
+export type { ChatMessage, ChatResponse, HistoryMessage, Source }
