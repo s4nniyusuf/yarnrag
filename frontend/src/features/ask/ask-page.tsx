@@ -100,8 +100,8 @@ function AskPage() {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const [isChatting, setIsChatting] = useState(false)
   const nextMessageId = useRef(0)
-  const isChatting = messages.length > 0
 
   useEffect(() => {
     if (isChatting) {
@@ -122,6 +122,7 @@ function AskPage() {
     setError(null)
     setQuestion("")
     setIsSubmitting(true)
+    setIsChatting(true)
     addMessage({ role: "user", text: message, sources: [] })
 
     try {
@@ -152,10 +153,20 @@ function AskPage() {
     void submitQuestion(value)
   }
 
-  function startNewChat() {
+  function clearChat() {
     setMessages([])
     setQuestion("")
     setError(null)
+  }
+
+  function startNewChat() {
+    clearChat()
+    inputRef.current?.focus()
+  }
+
+  function goBackHome() {
+    clearChat()
+    setIsChatting(false)
   }
 
   const composer = (
@@ -177,6 +188,7 @@ function AskPage() {
         error={error}
         composer={composer}
         onNewChat={startNewChat}
+        onBack={goBackHome}
       />
     )
   }
