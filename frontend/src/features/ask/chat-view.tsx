@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { ArrowLeft, BookOpen, ChevronDown, CircleAlert, ExternalLink } from "lucide-react"
+import { ArrowLeft, BookOpen, ChevronDown, CircleAlert, ExternalLink, SquarePen } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { formatAnswer } from "@/features/ask/format-answer"
@@ -13,9 +13,10 @@ type ChatViewProps = {
   error: string | null
   composer: ReactNode
   onNewChat: () => void
+  onBack: () => void
 }
 
-function ChatView({ messages, isWaiting, error, composer, onNewChat }: ChatViewProps) {
+function ChatView({ messages, isWaiting, error, composer, onNewChat, onBack }: ChatViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -32,30 +33,37 @@ function ChatView({ messages, isWaiting, error, composer, onNewChat }: ChatViewP
       className="fixed inset-0 z-40 flex h-dvh w-full flex-col bg-background"
     >
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-white px-3 py-2.5 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onBack}
+            disabled={isWaiting}
+            aria-label="Back to the YarnRAG home page"
+            className="-ml-1.5 flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg py-1 pr-2 pl-1.5 text-left transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-60"
+          >
+            <ArrowLeft aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
             <span
               aria-hidden="true"
               className="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-heading text-base font-bold text-primary-foreground"
             >
               Y
             </span>
-            <div className="min-w-0">
-              <p className="font-heading text-sm font-semibold leading-tight">YarnRAG</p>
-              <p className="truncate text-xs text-muted-foreground">
+            <span className="ml-1 min-w-0">
+              <span className="block font-heading text-sm font-semibold leading-tight">YarnRAG</span>
+              <span className="block truncate text-xs text-muted-foreground">
                 {isWaiting ? "Reading the conversations…" : "Grounded in Nairaland conversations"}
-              </p>
-            </div>
-          </div>
+              </span>
+            </span>
+          </button>
           <Button
             type="button"
             variant="outline"
             size="lg"
             onClick={onNewChat}
-            disabled={isWaiting}
+            disabled={isWaiting || messages.length === 0}
             className="min-h-10 gap-1.5 rounded-full px-3"
           >
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            Back
+            <SquarePen aria-hidden="true" className="size-4" />
+            New chat
           </Button>
         </header>
 
@@ -66,6 +74,14 @@ function ChatView({ messages, isWaiting, error, composer, onNewChat }: ChatViewP
           aria-live="polite"
           className="chat-wallpaper min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6 lg:px-[max(1.5rem,calc((100vw-56rem)/2))]"
         >
+          {messages.length === 0 && !isWaiting && (
+            <div className="flex h-full flex-col items-center justify-center px-6 text-center">
+              <p className="font-heading text-lg font-semibold">New chat</p>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                Ask about what Nigerians are discussing on Nairaland, from politics and sports to jokes and relationships.
+              </p>
+            </div>
+          )}
           <ol className="flex flex-col gap-2.5">
             {messages.map((message) => (
               <MessageBubble key={message.id} message={message} />
