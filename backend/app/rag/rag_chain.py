@@ -31,7 +31,7 @@ answer_chain = answer_prompt | llm | StrOutputParser()
 # Tells the answer step which kind of message it is when no discussions are searched.
 no_search_notes = {
     "greeting": "None searched. This message is a greeting or question about you.",
-    "off_topic": "None searched. This message is a question unrelated to Nigeria.",
+    "off_topic": "None searched. This message is a question unrelated to Nigerian discussions.",
 }
 
 
