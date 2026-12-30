@@ -7,6 +7,8 @@ Then i built YarnRAG,
 
 a RAG system built on scraped nigerian online discussions on Nairaland, designed to answer questions with responses that reflect the viewpoints, humour, and lived experiences expressed in those conversations. 
 
+![The YarnRAG Ask page](assets/ask-page.png)
+
 ![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 [![How to run it](https://img.shields.io/badge/How_to_run_it-2088FF?style=for-the-badge&logo=readthedocs&logoColor=white)](#how-to-run-it-locally)
