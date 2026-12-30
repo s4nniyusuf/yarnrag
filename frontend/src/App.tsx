@@ -1,21 +1,19 @@
 import { Route, Routes } from "react-router"
 import { PageLayout } from "@/components/layout/page-layout"
+import { ApiKeyPage } from "@/features/api-key/api-key-page"
 import { AskPage } from "@/features/ask/ask-page"
 import { LimitsAboutPage } from "@/features/about/limits-about-page"
 
 function App() {
   return (
     <PageLayout>
+      {/* Always loaded, so the chat is kept when people visit other pages. */}
+      <AskPage />
       <Routes>
-        <Route path="/" element={<AskPage />} />
+        <Route path="/" element={null} />
         <Route
           path="/api-key"
-          element={
-            <ShellMessage
-              title="API key"
-              detail="This page will be available when the backend key flow is ready."
-            />
-          }
+          element={<ApiKeyPage />}
         />
         <Route
           path="/limits-about"
