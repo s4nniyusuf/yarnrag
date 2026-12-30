@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import { Link } from "react-router"
 import { ArrowLeft, BookOpen, ChevronDown, CircleAlert, ExternalLink, SquarePen } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -11,12 +12,14 @@ type ChatViewProps = {
   messages: ChatMessage[]
   isWaiting: boolean
   error: string | null
+  needsKey: boolean
+  freeQuestionsNote: string | null
   composer: ReactNode
   onNewChat: () => void
   onBack: () => void
 }
 
-function ChatView({ messages, isWaiting, error, composer, onNewChat, onBack }: ChatViewProps) {
+function ChatView({ messages, isWaiting, error, needsKey, freeQuestionsNote, composer, onNewChat, onBack }: ChatViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -96,12 +99,22 @@ function ChatView({ messages, isWaiting, error, composer, onNewChat, onBack }: C
             className="flex items-start gap-2.5 border-t border-destructive/25 bg-white px-4 py-3 text-sm text-foreground"
           >
             <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-destructive" />
-            <p>{error}</p>
+            <p>
+              {error}
+              {needsKey && (
+                <Link to="/api-key" className="ml-1.5 font-semibold text-primary underline underline-offset-4">
+                  Add API key
+                </Link>
+              )}
+            </p>
           </div>
         )}
 
         <div className="shrink-0 border-t border-border bg-white px-3 py-2 sm:px-6 sm:py-3 lg:px-[max(1.5rem,calc((100vw-56rem)/2))]">
           {composer}
+          {freeQuestionsNote && (
+            <p className="mt-1.5 text-center text-xs font-medium text-foreground">{freeQuestionsNote}</p>
+          )}
           <p className="mt-1.5 text-center text-xs text-muted-foreground">
             YarnRAG's answers may be incomplete or inaccurate.
           </p>
