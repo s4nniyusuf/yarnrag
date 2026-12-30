@@ -1,5 +1,8 @@
 ﻿# YarnRAG
 
+
+Show answers word by word as they're written, so people aren't left watching typing dots for up to half a minute. Make adding a key easier with a "Get a key" link for each provider and a few suggested models, since most people won't know what model name to type.
+
 YarnRAG is an experimental conversational RAG project for exploring Nigerian public discourse.
 
 It transforms retrieved Nairaland conversations into grounded, context-aware answers that reflect the viewpoints, debates, humour, and lived experiences expressed in those discussions.
