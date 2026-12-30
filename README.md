@@ -15,10 +15,6 @@ a RAG system built on scraped nigerian online discussions on Nairaland, designed
 ## Architecture
 
 
-
-## How it works
-
-
 ## Tech Stack
 
 - **Scraping:** Python, Requests, Beautiful Soup (HTML parser)
@@ -62,22 +58,63 @@ uv run python -m scrape_threads
 This reads [`data/raw_data/thread_links.csv`](data/raw_data/thread_links.csv) and appends one JSON object per successfully scraped thread to [`data/raw_data/thread_data.jsonl`](data/raw_data/thread_data.jsonl)
 
 
+## RAG
+
+**Preparing the data:** [`ingest.py`](backend/app/rag/ingest.py) splits the cleaned threads into chunks of up to 1,000 tokens with a 200-token overlap, then stores them as vectors in PostgreSQL using pgvector.
+
+**Answering a question:** [`rag_chain.py`](backend/app/rag/rag_chain.py) does this in four steps:
+1. **Sort** the message as a greeting, off-topic, or about Nigeria. Only questions about Nigeria are searched.
+2. **Rewrite** follow-up questions so they make sense on their own.
+3. **Search** with the question and 2 reworded versions of it, getting up to 5 chunks for each.
+4. **Answer** using the discussions found, and list them as sources.
+
+**Embedding model:** BAAI/bge-small-en-v1.5, chosen for speed. BAAI/bge-m3 would have suited the data better because it is multilingual, but it was slower on my CPU.
+
+Settings are in [`config.py`](backend/app/rag/config.py).
+
+
 ## Frontend
 AI-Assisted coding guided by clear and structured prompts helped got it done
 
 
-## RAG
-- [`backend/app/rag/config.py`](backend/app/rag/config.py) holds the RAG settings: the database, the embedding model and the collection.
-
-- The embedding model is BAAI/bge-small-en-v1.5, set in [`backend/app/rag/config.py`](backend/app/rag/config.py). I chose it for speed. Its variant, BAAI/bge-m3, would have been better because it is multilingual, but it is slower on CPU on my system.
-
-- [`backend/app/rag/ingest.py`](backend/app/rag/ingest.py) turns the cleaned threads into chunks and stores them as vectors.
-
-- The embeddings are stored in PostgreSQL using the pgvector extension.
-
-
-
 ## Backend
+
+<details>
+<summary><b>How API keys work in YarnRAG</b></summary>
+
+<br>
+
+**Free questions (database)**
+
+There's a table, [`FreeQuestionUsage`](backend/app/api/models.py). The user's IP is saved as `visitor`, and `used` counts how many free questions they've used. The limit is 3.
+
+**API key (server memory)**
+
+There's a [`user_models`](backend/app/api/user_keys.py) dict in the server's memory. It holds each user's provider, model name, and `llm`, the ready-to-use chat model with their API key inside. The key arrives as a `SecretStr` and is tested before it's saved.
+
+Users can use a key from OpenRouter, OpenAI, Anthropic, Google Gemini or Groq.
+
+It works for 12 hours, then expires. It isn't deleted at that moment. It's removed when:
+- anyone saves a key after it has expired
+- the user removes or replaces their key
+- the server restarts
+
+**Session ID (links the browser to the key)**
+
+When a user saves an API key, the server creates a random session ID. It stores their model under that ID in `user_models`, and sends the ID to the browser as a cookie.
+
+**Cookie (user's browser)**
+
+The cookie's name is `yarnrag_session`. It holds only the session ID, never the API key or model. The browser sends it back with each request.
+
+**When a user sends a chat request**
+
+The server reads the session ID from the cookie and looks it up in `user_models`:
+- **Found and not expired:** use their own model and key.
+- **No cookie:** use a free question. If none are left, return `403`.
+- **Not found or expired:** return `401`, and they must add their key again.
+
+</details>
 
 
 ## How to run it (locally)
@@ -117,7 +154,9 @@ The backend reads its settings from the `.env` file in the repository root:
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection URL for the pgvector store |
+| `OPENROUTER_API_KEY` | OpenRouter key YarnRAG uses to answer free questions |
 | `CORS_ALLOW_ORIGIN` | Comma-separated origins allowed to call the API (defaults to `http://localhost:5173,http://127.0.0.1:5173`) |
+| `COOKIE_SAMESITE` | Set to `none` only if the frontend and backend are on different sites (defaults to `lax`) |
 
 The `.env` file is ignored by Git and should not be committed.
 
