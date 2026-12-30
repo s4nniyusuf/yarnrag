@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react"
-import { Link } from "react-router"
+import { Link, useLocation } from "react-router"
 import { ArrowUp, CircleAlert, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { callBackend, getAccess, getErrorMessage, type Access } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { ChatView } from "@/features/ask/chat-view"
 import type { ChatMessage, ChatResponse, HistoryMessage } from "@/features/ask/types"
@@ -48,37 +49,8 @@ function isChatResponse(value: unknown): value is ChatResponse {
   )
 }
 
-// Reads the backend's explanation of what went wrong, or falls back to a general message.
-async function readErrorMessage(response: Response) {
-  if (response.status === 422) {
-    return "Your question couldn't be sent. Please check it and try again."
-  }
-
-  try {
-    const body: unknown = await response.json()
-    if (typeof body === "object" && body !== null && "detail" in body && typeof body.detail === "string") {
-      return body.detail
-    }
-  } catch {
-    // The response was not JSON, so use the general message below.
-  }
-
-  return `Something went wrong while answering (error ${response.status}). Please try again.`
-}
-
 async function askBackend(message: string, history: HistoryMessage[]): Promise<ChatResponse> {
-  const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
-  const response = await fetch(`${apiBaseUrl}/chat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message, history }),
-  })
-
-  if (!response.ok) {
-    throw new Error(await readErrorMessage(response))
-  }
-
-  const result: unknown = await response.json()
+  const result = await callBackend("/chat", "POST", { message, history })
   if (!isChatResponse(result)) {
     throw new Error("The chat service returned an unexpected response.")
   }
@@ -86,15 +58,9 @@ async function askBackend(message: string, history: HistoryMessage[]): Promise<C
   return result
 }
 
-function getErrorMessage(error: unknown) {
-  if (error instanceof TypeError) {
-    return "Could not reach YarnRAG. Check your internet connection and try again."
-  }
-  if (error instanceof Error) return error.message
-  return "Your question could not be sent. Please try again."
-}
-
 function AskPage() {
+  const { pathname } = useLocation()
+  const isVisible = pathname === "/"
   const [question, setQuestion] = useState("")
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -102,6 +68,20 @@ function AskPage() {
   const inputRef = useRef<HTMLInputElement>(null)
   const [isChatting, setIsChatting] = useState(false)
   const nextMessageId = useRef(0)
+  const [access, setAccess] = useState<Access | null>(null)
+
+  useEffect(() => {
+    if (isVisible) {
+      refreshAccess()
+    } else {
+      setError(null)
+    }
+  }, [isVisible])
+
+  // The backend keeps the count, so ask it rather than counting here.
+  function refreshAccess() {
+    getAccess().then(setAccess).catch(() => setAccess(null))
+  }
 
   useEffect(() => {
     if (isChatting) {
@@ -136,6 +116,7 @@ function AskPage() {
       setQuestion((current) => current || message)
     } finally {
       setIsSubmitting(false)
+      refreshAccess()
     }
   }
 
@@ -169,6 +150,8 @@ function AskPage() {
     setIsChatting(false)
   }
 
+  if (!isVisible) return null
+
   const composer = (
     <QuestionForm
       variant={isChatting ? "chat" : "landing"}
@@ -186,6 +169,8 @@ function AskPage() {
         messages={messages}
         isWaiting={isSubmitting}
         error={error}
+        needsKey={needsKey(access)}
+        freeQuestionsNote={getFreeQuestionsNote(access)}
         composer={composer}
         onNewChat={startNewChat}
         onBack={goBackHome}
@@ -260,7 +245,7 @@ function AskPage() {
         </div>
       </section>
 
-      <UsageStatus />
+      <UsageStatus access={access} />
     </div>
   )
 }
@@ -353,26 +338,45 @@ function QuestionForm({
   )
 }
 
-function UsageStatus() {
+function needsKey(access: Access | null) {
+  return access !== null && !access.user_model && (access.key_expired || access.free_remaining === 0)
+}
+
+// Only visitors without their own key have a free question balance to show.
+function getFreeQuestionsNote(access: Access | null) {
+  if (!access || access.user_model || access.key_expired) return null
+  return `${access.free_remaining} of ${access.free_limit} free questions left`
+}
+
+function UsageStatus({ access }: { access: Access | null }) {
+  let title = "Free question balance unavailable"
+  let detail = "We couldn't load your balance right now."
+
+  if (access?.user_model) {
+    title = "Using your own API key"
+    detail = `Your questions are answered with ${access.user_model.model}.`
+  } else if (access?.key_expired) {
+    title = "Your API key session has ended"
+    detail = "Please add your key again to continue."
+  } else if (access) {
+    title = `${access.free_remaining} of ${access.free_limit} free questions left`
+    detail = "After that, add your own API key to keep asking."
+  }
+
   return (
     <aside
       aria-label="Free question usage"
       className="mx-auto mt-8 flex max-w-3xl flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between"
     >
-      <div>
-        <p className="text-sm font-semibold text-foreground">
-          Free question balance unavailable
-        </p>
-        <p className="mt-1 max-w-xl text-sm leading-5 text-muted-foreground">
-          Live usage will show here once backend tracking is available. The
-          three-question limit and BYOK handoff are not connected yet.
-        </p>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-foreground">{title}</p>
+        <p className="mt-1 max-w-xl text-sm leading-5 break-words text-muted-foreground">{detail}</p>
       </div>
       <Link
         to="/api-key"
         className="inline-flex min-h-11 shrink-0 items-center rounded-sm text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:underline"
       >
-        About API keys
+        {access?.user_model ? "Manage API key" : "Add API key"}
         <ArrowUp aria-hidden="true" className="ml-1 size-3.5 rotate-45" />
       </Link>
     </aside>
