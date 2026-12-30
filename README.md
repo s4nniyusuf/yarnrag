@@ -68,6 +68,16 @@ uv run python -m scrape_threads
 This reads [`data/raw_data/thread_links.csv`](data/raw_data/thread_links.csv) and appends one JSON object per successfully scraped thread to [`data/raw_data/thread_data.jsonl`](data/raw_data/thread_data.jsonl)
 
 
+## Cleaning
+
+[`notebooks/threads_cleaning.ipynb`](notebooks/threads_cleaning.ipynb) prepares the scraped threads for RAG. It:
+- removes spam, very short text and duplicate comments
+- replaces links, emails, phone numbers and @usernames with placeholders
+- keeps up to 100 threads from each category
+
+The result is [`data/cleaned_data/cleaned_threads.json`](data/cleaned_data/cleaned_threads.json). The notebook was made for Google Colab, so change its file path before running it.
+
+
 ## RAG
 
 **Preparing the data:** [`ingest.py`](backend/app/rag/ingest.py) splits the cleaned threads into chunks of up to 1,000 tokens with a 200-token overlap, then stores them as vectors in PostgreSQL using pgvector.
