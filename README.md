@@ -16,6 +16,14 @@ a RAG system built on scraped nigerian online discussions on Nairaland, designed
 
 ## Architecture
 
+### App
+
+![YarnRAG app architecture: a visitor's question goes from the web app through the access gate to the answer engine, which uses PostgreSQL and an AI provider](assets/app-diagram.png)
+
+### RAG pipeline
+
+![YarnRAG RAG pipeline: Nairaland threads are scraped, cleaned and stored as vectors, then searched to answer live questions](assets/rag-diagram.png)
+
 
 ## Tech Stack
 
