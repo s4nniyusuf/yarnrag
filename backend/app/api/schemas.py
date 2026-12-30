@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, Field, SecretStr, StringConstraints
 
 
 class HistoryMessage(BaseModel):
@@ -34,3 +34,35 @@ class ChatResponse(BaseModel):
 
     answer: str
     sources: list[Source]
+
+
+class ApiKeyRequest(BaseModel):
+    """API key request data that carries the user's chosen provider, model, and key."""
+
+    provider: str
+    model: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+    api_key: Annotated[SecretStr, Field(min_length=1, max_length=500)]
+
+
+class Provider(BaseModel):
+    """An AI provider the user can choose."""
+
+    id: str
+    label: str
+
+
+class UserModelInfo(BaseModel):
+    """The provider and model a user chose. The API key is never included."""
+
+    provider: str
+    model: str
+
+
+class AccessResponse(BaseModel):
+    """Access response data that shows the free questions left and whether the user's own key is in use."""
+
+    free_limit: int
+    free_remaining: int
+    user_model: UserModelInfo | None
+    key_expired: bool
+    providers: list[Provider]
