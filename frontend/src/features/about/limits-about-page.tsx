@@ -1,4 +1,5 @@
-﻿import { ArrowUpRight, BookOpenText, CircleHelp, KeyRound, ShieldAlert } from "lucide-react"
+﻿import { Link } from "react-router"
+import { ArrowUpRight, BookOpenText, CircleHelp, KeyRound, ShieldAlert } from "lucide-react"
 
 const categories = ["Politics", "Education", "Sports", "Jokes", "Romance", "Technology"]
 
@@ -72,7 +73,7 @@ function LimitsAboutPage() {
                 Visitors receive three free questions. After those, continuing requires your own supported language-model (LLM) API key. Your provider may charge for API usage; its prices, billing rules, and limits are outside YarnRAG&apos;s control.
               </p>
               <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                API key setup is not connected yet. Visit the <a href="/api-key" className="font-medium text-deep-green underline underline-offset-4">API Key page</a> for updates.
+                Free questions are counted by internet address, so people sharing a connection also share them. Your key is kept in the server&apos;s memory for up to 12 hours. Add or remove it on the <Link to="/api-key" className="font-medium text-deep-green underline underline-offset-4">API Key page</Link>.
               </p>
             </div>
           </div>
