@@ -1,5 +1,6 @@
 """Free question tracking that limits how many questions a visitor can ask without their own API key."""
 
+import os
 from contextlib import contextmanager
 from ipaddress import IPv6Address, ip_address, ip_network
 
@@ -11,7 +12,9 @@ from app.api.database import SessionLocal
 from app.api.models import FreeQuestionUsage
 
 
-FREE_QUESTION_LIMIT = 3
+
+free_question_setting = os.getenv("FREE_QUESTION_LIMIT", "3")
+FREE_QUESTION_LIMIT = int(free_question_setting)
 
 
 def get_visitor(ip: str) -> str:
