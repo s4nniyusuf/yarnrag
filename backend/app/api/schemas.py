@@ -9,13 +9,13 @@ class HistoryMessage(BaseModel):
     """An earlier chat message, used to understand follow-up questions."""
 
     role: Literal["user", "assistant"]
-    content: str
+    content: Annotated[str, StringConstraints(max_length=10_000)]
 
 
 class ChatRequest(BaseModel):
     """Chat request data that carries the user's message and the conversation so far."""
 
-    message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2)]
+    message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=1000)]
     history: list[HistoryMessage] = []
 
 
