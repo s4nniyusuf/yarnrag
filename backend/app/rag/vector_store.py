@@ -2,13 +2,14 @@
 
 from langchain_postgres import PGVector
 
+from app.api.database import engine
+from app.rag.config import collection_name
 from app.rag.embeddings import embeddings
-from app.rag.config import collection_name, DATABASE_URL
 
 
 vector_store = PGVector(
     embeddings=embeddings,
     collection_name=collection_name,
-    connection=DATABASE_URL,
+    connection=engine,
     use_jsonb=True
 )
