@@ -31,7 +31,7 @@ a RAG system built on scraped nigerian online discussions on Nairaland, designed
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Lucide React, React Router
 - **Backend:** Python, FastAPI
 - **Database:** PostgreSQL with pgvector (vector store for embeddings)
-- **RAG:** LangChain (PGVector), tiktoken
+- **RAG:** LangChain (PGVector), OpenRouter (Claude Haiku 5.5, bge-m3), tiktoken
 
 
 ## Data coverage
@@ -88,7 +88,9 @@ The result is [`data/cleaned_data/cleaned_threads.json`](data/cleaned_data/clean
 3. **Search** with the question and 2 reworded versions of it, getting up to 5 chunks for each.
 4. **Answer** using the discussions found, and list them as sources.
 
-**Embedding model:** BAAI/bge-small-en-v1.5, chosen for speed. BAAI/bge-m3 would have suited the data better because it is multilingual, but it was slower on my CPU.
+**Embedding model:** BAAI/bge-m3 through OpenRouter. I started with BAAI/bge-small-en-v1.5 on my computer because it was faster on my CPU, then switched because bge-m3 is multilingual, reads longer chunks, and keeps the backend light enough for cheap hosting.
+
+**Why Claude Haiku 5.5?** I tested a few models, including DeepSeek, Gemma and Nemotron, and their responses were quite different. Haiku sounded the most Nigerian. It costs a bit more than DeepSeek and Gemma, but the answers were worth it.
 
 Settings are in [`config.py`](backend/app/rag/config.py).
 
@@ -174,7 +176,7 @@ The backend reads its settings from the `.env` file in the repository root:
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection URL for the pgvector store |
-| `OPENROUTER_API_KEY` | OpenRouter key YarnRAG uses to answer free questions |
+| `OPENROUTER_API_KEY` | OpenRouter key YarnRAG uses for embeddings and to answer free questions |
 | `CORS_ALLOW_ORIGIN` | Comma-separated origins allowed to call the API (defaults to `http://localhost:5173,http://127.0.0.1:5173`) |
 | `COOKIE_SAMESITE` | Set to `none` only if the frontend and backend are on different sites (defaults to `lax`) |
 
@@ -198,7 +200,7 @@ YarnRAG stores its embeddings in PostgreSQL with the [pgvector](https://github.c
    DATABASE_URL=postgresql+psycopg://postgres:<password>@localhost:5432/yarnrag
    ```
 
-4. **Ingest the data** into the vector store (this embeds every chunk, so it can take a while on CPU):
+4. **Ingest the data** into the vector store (this embeds every chunk through OpenRouter, so set `OPENROUTER_API_KEY` first. It costs about 1 cent):
 
    ```sh
    cd backend
