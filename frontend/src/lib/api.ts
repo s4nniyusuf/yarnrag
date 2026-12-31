@@ -8,6 +8,16 @@ type Access = {
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
 
+// An error from the backend, with its status code so pages can tell what kind it is.
+class ApiError extends Error {
+  status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.status = status
+  }
+}
+
 // Reads the backend's explanation of what went wrong, or falls back to a general message.
 async function readErrorMessage(response: Response) {
   if (response.status === 422) {
@@ -36,7 +46,7 @@ async function callBackend(path: string, method = "GET", body?: object): Promise
   })
 
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response))
+    throw new ApiError(await readErrorMessage(response), response.status)
   }
 
   return response.json()
@@ -62,5 +72,5 @@ function getErrorMessage(error: unknown) {
   return "Your request could not be sent. Please try again."
 }
 
-export { callBackend, deleteApiKey, getAccess, getErrorMessage, saveApiKey }
+export { ApiError, callBackend, deleteApiKey, getAccess, getErrorMessage, saveApiKey }
 export type { Access }
