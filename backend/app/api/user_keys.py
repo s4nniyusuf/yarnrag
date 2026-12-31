@@ -61,16 +61,19 @@ def user_key_errors():
     """
     try:
         yield
-    except SQLAlchemyError:
+    except (HTTPException, SQLAlchemyError):
         raise
     except Exception as error:
         # Google keeps the status on the original error instead.
         code = getattr(error, "status_code", None) or getattr(error.__cause__, "code", None)
         logger.error("A request with a user's API key failed: %s (status %s)", type(error).__name__, code)
 
-        if code in (401, 403):
+        if code == 401:
             status_code = status.HTTP_400_BAD_REQUEST
-            detail = "The provider rejected your API key. Check that it is correct, active, and allowed to use this model."
+            detail = "The provider rejected your API key. Check that it is correct and active."
+        elif code == 403:
+            status_code = status.HTTP_400_BAD_REQUEST
+            detail = "Your provider didn't allow this request. Check your account with them, and that your key can use this model."
         elif code in (402, 429):
             status_code = status.HTTP_429_TOO_MANY_REQUESTS
             detail = "Your API key has reached its credit or usage limit with the provider."
