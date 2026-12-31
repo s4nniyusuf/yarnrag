@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router"
 import { ArrowUp, CircleAlert, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { callBackend, getAccess, getErrorMessage, type Access } from "@/lib/api"
+import { ApiError, callBackend, getAccess, getErrorMessage, type Access } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { ChatView } from "@/features/ask/chat-view"
 import type { ChatMessage, ChatResponse, HistoryMessage } from "@/features/ask/types"
@@ -64,6 +64,7 @@ function AskPage() {
   const [question, setQuestion] = useState("")
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [needsKey, setNeedsKey] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const [isChatting, setIsChatting] = useState(false)
@@ -112,6 +113,8 @@ function AskPage() {
       const result = await askBackend(message, history)
       addMessage({ role: "assistant", text: result.answer, sources: result.sources })
     } catch (submissionError) {
+      const status = submissionError instanceof ApiError ? submissionError.status : null
+      setNeedsKey(status === 401 || status === 403)
       setError(getErrorMessage(submissionError))
       setQuestion((current) => current || message)
     } finally {
@@ -169,7 +172,7 @@ function AskPage() {
         messages={messages}
         isWaiting={isSubmitting}
         error={error}
-        needsKey={needsKey(access)}
+        needsKey={needsKey}
         freeQuestionsNote={getFreeQuestionsNote(access)}
         composer={composer}
         onNewChat={startNewChat}
@@ -295,6 +298,7 @@ function QuestionForm({
           id="question"
           name="question"
           type="text"
+          maxLength={1000}
           autoComplete="off"
           placeholder={isChat ? "Ask a follow-up question…" : "Ask about life, culture, sports, politics..."}
           value={question}
@@ -336,10 +340,6 @@ function QuestionForm({
       )}
     </form>
   )
-}
-
-function needsKey(access: Access | null) {
-  return access !== null && !access.user_model && (access.key_expired || access.free_remaining === 0)
 }
 
 // Only visitors without their own key have a free question balance to show.
