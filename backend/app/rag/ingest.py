@@ -7,6 +7,7 @@ from pathlib import Path
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+from app.rag.config import collection_name
 from app.rag.vector_store import vector_store
 
 cleaned_threads_path = Path(__file__).resolve().parents[3] / "data" / "cleaned_data" / "cleaned_threads.json"
@@ -58,7 +59,7 @@ def ingest(chunks):
         str(
             uuid.uuid5(
                 uuid.NAMESPACE_URL,
-                f"{chunk.metadata.get("link", "unknown")}:{i}"
+                f"{collection_name}:{chunk.metadata.get("link", "unknown")}:{i}"
             )
         )
         for i, chunk in enumerate(chunks)
