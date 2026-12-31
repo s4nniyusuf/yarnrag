@@ -14,6 +14,7 @@ from openrouter.errors import (
     OpenRouterError,
     PaymentRequiredResponseError,
     TooManyRequestsResponseError,
+    UnauthorizedResponseError,
 )
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -183,13 +184,19 @@ def chat(chat_request: ChatRequest, request: Request):
         with free_question(get_visitor(request.client.host)):
             return answer_question(chat_request.message, default_llm, history)
     except (HTTPException, SQLAlchemyError):
-        # These already have a safe message.
+        # These get their safe message elsewhere.
         raise
-    except (TooManyRequestsResponseError, PaymentRequiredResponseError):
-        logger.exception("The AI service usage limit was reached")
+    except (PaymentRequiredResponseError, UnauthorizedResponseError):
+        logger.exception("YarnRAG's OpenRouter key has expired or run out of credit")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Free questions aren't available right now. Add your own API key to continue.",
+        )
+    except TooManyRequestsResponseError:
+        logger.exception("The AI service is receiving too many requests")
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="YarnRAG has hit its usage limit for now. Please try again later.",
+            detail="YarnRAG is busy right now. Please try again in a minute.",
         )
     except (OpenRouterError, httpx.HTTPError):
         logger.exception("The AI service failed")
