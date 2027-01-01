@@ -12,6 +12,7 @@ a RAG system built on scraped nigerian online discussions on Nairaland, designed
 ![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 [![How to run it](https://img.shields.io/badge/How_to_run_it-2088FF?style=for-the-badge&logo=readthedocs&logoColor=white)](#how-to-run-it-locally)
+[![Live link](https://img.shields.io/badge/Live_link-008751?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNMTAgMTNhNSA1IDAgMCAwIDcuNS41bDMtM2E1IDUgMCAwIDAtNy03TDExLjggNS4yTTE0IDExYTUgNSAwIDAgMC03LjUtLjVsLTMgM2E1IDUgMCAwIDAgNyA3bDEuNy0xLjciLz48L3N2Zz4%3D)](https://yarnrag.vercel.app)
 
 
 ## Architecture
