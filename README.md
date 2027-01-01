@@ -5,7 +5,7 @@ When i started exploring RAG, i wanted to experiment and see if it could capture
 
 Then i built YarnRAG,
 
-a RAG system built on scraped nigerian online discussions on Nairaland, designed to answer questions with responses that reflect the viewpoints, humour, and lived experiences expressed in those conversations. 
+a RAG app built on scraped nigerian online discussions on Nairaland, designed to answer questions with responses that reflect the viewpoints, humour, and lived experiences expressed in those conversations. 
 
 ![The YarnRAG Ask page](assets/ask-page.png)
 
