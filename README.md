@@ -39,9 +39,9 @@ a RAG app built on scraped nigerian online discussions on Nairaland, designed to
 
 I scraped 10 pages each from Nairaland’s Politics, Education, Sports, Jokes, Romance and Tech categories.
 
-After cleaning and the first embedding, which took hours, I narrowed the dataset to 600 discussions, selecting 100 from each category to make embedding and retrieval faster.
+After cleaning and the first embedding with BAAI/bge-small-en-v1.5, which took hours on my computer, I narrowed the dataset to 600 discussions, 100 from each category. Later, I used an online embedding model, which made it possible to use more, so I now keep every thread with 3 or more comments.
 
-So YarnRAG has 600 discussions to work with.
+So YarnRAG has 2,784 discussions to work with.
 
 
 ## Scraping
@@ -74,7 +74,7 @@ This reads [`data/raw_data/thread_links.csv`](data/raw_data/thread_links.csv) an
 [`notebooks/threads_cleaning.ipynb`](notebooks/threads_cleaning.ipynb) prepares the scraped threads for RAG. It:
 - removes spam, very short text and duplicate comments
 - replaces links, emails, phone numbers and @usernames with placeholders
-- keeps up to 100 threads from each category
+- skips repeated threads and keeps only those with 3 or more comments
 
 The result is [`data/cleaned_data/cleaned_threads.json`](data/cleaned_data/cleaned_threads.json). The notebook was made for Google Colab, so change its file path before running it.
 
@@ -200,7 +200,7 @@ YarnRAG stores its embeddings in PostgreSQL with the [pgvector](https://github.c
    DATABASE_URL=postgresql+psycopg://postgres:<password>@localhost:5432/yarnrag
    ```
 
-4. **Ingest the data** into the vector store (this embeds every chunk through OpenRouter, so set `OPENROUTER_API_KEY` first. It costs about 1 cent):
+4. **Ingest the data** into the vector store (this embeds every chunk through OpenRouter, so set `OPENROUTER_API_KEY` first. It costs about 6 cents):
 
    ```sh
    cd backend
