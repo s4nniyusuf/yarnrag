@@ -43,19 +43,14 @@ from app.rag.rag_chain import answer_question
 load_dotenv()
 
 
-allow_origins = [
-    origin.strip()
-    for origin in os.getenv(
-        "CORS_ALLOW_ORIGIN", "http://localhost:5173,http://127.0.0.1:5173"
-    ).split(",")
-    if origin.strip()
-]
+# Only needed on your own computer. Online, vercel.json makes the frontend and backend look like one site.
+allow_origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
-# Cookies are only sent over HTTPS (or localhost). Use "none" if the frontend is on a different site.
+# Cookies are only sent over HTTPS (or localhost), and only with requests from YarnRAG's own site.
 cookie_settings = {
     "httponly": True,
     "secure": True,
-    "samesite": os.getenv("COOKIE_SAMESITE", "lax"),
+    "samesite": "lax",
 }
 
 
@@ -84,11 +79,28 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allow_origins,
-    # Cookies must never be shared with every website.
-    allow_credentials="*" not in allow_origins,
+    allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Content-Type"],
 )
+
+
+PROXY_SECRET = os.getenv("PROXY_SECRET")
+
+
+@app.middleware("http")
+async def only_allow_vercel(request: Request, call_next):
+    """Refuse requests that skip Vercel, because they can fake their IP address."""
+    sent_secret = request.headers.get("x-proxy-secret")
+    is_health_check = request.url.path == "/health"
+
+    if PROXY_SECRET and not is_health_check and sent_secret != PROXY_SECRET:
+        return JSONResponse(
+            status_code=status.HTTP_403_FORBIDDEN,
+            content={"detail": "Please use YarnRAG through its website."},
+        )
+
+    return await call_next(request)
 
 
 @app.exception_handler(RequestValidationError)
