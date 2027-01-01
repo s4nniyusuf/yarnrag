@@ -177,8 +177,7 @@ The backend reads its settings from the `.env` file in the repository root:
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection URL for the pgvector store |
 | `OPENROUTER_API_KEY` | OpenRouter key YarnRAG uses for embeddings and to answer free questions |
-| `CORS_ALLOW_ORIGIN` | Comma-separated origins allowed to call the API (defaults to `http://localhost:5173,http://127.0.0.1:5173`) |
-| `COOKIE_SAMESITE` | Set to `none` only if the frontend and backend are on different sites (defaults to `lax`) |
+| `PROXY_SECRET` | Online only: a password Vercel sends with each request, so the backend can refuse requests that skip it |
 
 The `.env` file is ignored by Git and should not be committed.
 
