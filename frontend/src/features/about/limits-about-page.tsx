@@ -35,7 +35,7 @@ function LimitsAboutPage() {
             <div>
               <h2 id="coverage-title" className="font-heading text-2xl font-semibold tracking-tight">A focused collection</h2>
               <p className="mt-3 leading-7 text-muted-foreground">
-                The current dataset contains approximately 600 Nairaland threads. It covers selected discussions in these categories:
+                The current dataset contains about 2,780 Nairaland threads, each with at least 3 comments. It covers discussions in these categories:
               </p>
               <ul className="mt-4 flex flex-wrap gap-2" aria-label="Dataset categories">
                 {categories.map((category) => (
