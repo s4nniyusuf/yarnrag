@@ -14,7 +14,7 @@ const HISTORY_LIMIT = 6
 const suggestions = [
   {
     category: "Politics",
-    question: "What are people saying about the cost of living and government policies?",
+    question: "How fuel price dey affect people for Naija?",
   },
   {
     category: "Education",
@@ -30,7 +30,7 @@ const suggestions = [
   },
   {
     category: "Romance",
-    question: "What do people say makes a relationship work in Nigeria?",
+    question: "Should a man pay all the bills in a relationship?",
   },
   {
     category: "General discussions",
